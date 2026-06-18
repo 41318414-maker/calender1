@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>個人化儀表板</title>
+    <style>
+        body { font-family: "Microsoft JhengHei", sans-serif; margin: 0; background-color: #333333; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { display: flex; width: 850px; box-shadow: 0 15px 35px rgba(0,0,0,0.5); border-radius: 12px; overflow: hidden; }
+
+        /* 左邊：深棕色 + One Piece 背景 */
+        .left-panel { flex: 1.2; padding: 40px; background: linear-gradient(rgba(74, 46, 21, 0.85), rgba(74, 46, 21, 0.85)), url('https://images.alphacoders.com/216/216260.jpg'); background-size: cover; background-position: center; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+        .quote { font-size: 24px; font-weight: bold; color: #fdf5e6; margin-bottom: 20px; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); transition: opacity 0.8s; }
+
+        /* 右邊：淺黃色區塊 */
+        .right-panel { flex: 1; padding: 30px; display: flex; flex-direction: column; align-items: center; gap: 20px; background-color: #fffacd; }
+
+        /* 月曆背景：beauty.jpg */
+        #calendar { width: 100%; padding: 15px; background: linear-gradient(rgba(255, 250, 205, 0.7), rgba(255, 250, 205, 0.7)), url('beauty.jpg'); background-size: cover; border-radius: 8px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 5px; text-align: center; color: #333; }
+        .today { background-color: #e74c3c; color: white; border-radius: 4px; }
+
+        /* 時鐘背景：cloud.jpg */
+        .clock-container { width: 160px; height: 160px; border: 6px solid #2c3e50; border-radius: 50%; position: relative; background: linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)), url('cloud.jpg'); background-size: cover; }
+        .clock-number { position: absolute; font-size: 14px; font-weight: bold; color: #000; transform: translate(-50%, -50%); }
+        .hand { position: absolute; bottom: 50%; left: 50%; transform-origin: bottom; background-color: #333; }
+        .hour { width: 4px; height: 40px; margin-left: -2px; }
+        .minute { width: 3px; height: 55px; margin-left: -1.5px; }
+        .second { width: 2px; height: 65px; margin-left: -1px; background-color: red; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="left-panel">
+        <div id="quote-box">
+            <div class="quote" id="quote-text">「千里之行，始於足下。」</div>
+            <div id="quote-author" style="color:#dcb889">— 老子</div>
+        </div>
+    </div>
+    <div class="right-panel">
+        <div id="calendar"></div>
+        <div class="clock-container" id="clock-face">
+            <div class="hand hour" id="hour"></div>
+            <div class="hand minute" id="minute"></div>
+            <div class="hand second" id="second"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 數字刻度產生
+    const clockFace = document.getElementById('clock-face');
+    for (let i = 1; i <= 12; i++) {
+        const num = document.createElement('div');
+        num.className = 'clock-number';
+        num.innerText = i;
+        const angle = i * 30 * (Math.PI / 180);
+        num.style.left = `${80 + 60 * Math.sin(angle)}px`;
+        num.style.top = `${80 - 60 * Math.cos(angle)}px`;
+        clockFace.appendChild(num);
+    }
+
+    function updateClock() {
+        const now = new Date();
+        document.getElementById('second').style.transform = `rotate(${now.getSeconds() * 6}deg)`;
+        document.getElementById('minute').style.transform = `rotate(${now.getMinutes() * 6}deg)`;
+        document.getElementById('hour').style.transform = `rotate(${(now.getHours() % 12 + now.getMinutes() / 60) * 30}deg)`;
+    }
+    
+    // 渲染日曆與時鐘邏輯 (簡化版)
+    function renderCalendar() {
+        const date = new Date();
+        const daysInMonth = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+        let html = `<table><tr><th>日</th><th>一</th><th>二</th><th>三</th><th>四</th><th>五</th><th>六</th></tr><tr>`;
+        for (let i = 1; i <= daysInMonth; i++) {
+            html += `<td class="${i === date.getDate() ? 'today' : ''}">${i}</td>`;
+            if ((i + new Date(date.getFullYear(), date.getMonth(), 1).getDay()) % 7 === 0) html += `</tr><tr>`;
+        }
+        document.getElementById('calendar').innerHTML = html;
+    }
+
+    renderCalendar();
+    setInterval(updateClock, 1000);
+    updateClock();
+</script>
+</body>
+</html>
